@@ -1,4 +1,24 @@
-# SUB/WAVE
+# SUB/WAVE — Radio Zero fork
+
+> **This is a fork.** Upstream is [perminder-klair/subwave](https://github.com/perminder-klair/subwave)
+> by Parminder Klair, MIT licensed — all credit for the base station (broadcast controller,
+> Liquidsoap playout, web player) belongs there.
+>
+> This fork powers [**Radio Zero**](https://github.com/Marlvin12/radio-zero), live at
+> http://49.13.129.27/. My additions on top of upstream (~1,800 lines of TypeScript in
+> `controller/`) are:
+>
+> - **Programming model** — `broadcast/dayparts.ts`, `hot-clock.ts`, `programs.ts`,
+>   `program-director.ts`: daypart-aware scheduling with music-to-talk ratios drawn from
+>   a 208-station research corpus (90:10 overnight → 50:50 morning drive).
+> - **Segment types** — `news-desk.ts`, `long-form.ts`, `predictions.ts`, `liners.ts`,
+>   `listener-desk.ts`, `routes/roundtable.ts`, `routes/inbox.ts`.
+> - **Station continuity** — `station-memory.ts` so the DJ recalls what already aired.
+> - **Multi-voice audio** — `audio/multivoice.ts`.
+> - Modifications to the scheduler, broadcast queue, DJ routes, LLM system prompts,
+>   segment tools, skills loader, and Caddy config.
+>
+> See the diff against upstream `main` for exactly what changed.
 
 **A personal internet radio station.** One Icecast stream, one broadcast.
 Every listener hears the same thing at the same time. An AI DJ picks the

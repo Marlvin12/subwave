@@ -19,6 +19,8 @@ import { join, resolve } from 'node:path';
 import { STATE_DIR } from '../config.js';
 import { skipTrack } from '../broadcast/liquidsoap-control.js';
 import { getFullContext } from '../context.js';
+import { runProgram, programList } from '../broadcast/programs.js';
+import { runShow, showList } from '../broadcast/long-form.js';
 
 export const router = express.Router();
 
@@ -202,6 +204,25 @@ const SEGMENTS = {
   hourly: runHourlyCheck,
   link: runLink,
 };
+
+// Recurring appointment programs (This Week in AI, Markets Roundup, …).
+router.get('/dj/programs', requireAdmin, (_req, res) => res.json({ programs: programList() }));
+router.post('/dj/program', requireAdmin, async (req, res) => {
+  const id = req.body?.id;
+  try { await runProgram(id); res.json({ ok: true, id }); }
+  catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+// Long-form shows (The Deep Field, Life in Five Songs). Kicked off async — the
+// show airs over ~15–20 min spaced by music, so we don't hold the HTTP request.
+router.get('/dj/shows', requireAdmin, (_req, res) => res.json({ shows: showList() }));
+router.post('/dj/show', requireAdmin, async (req, res) => {
+  const id = req.body?.id;
+  try {
+    runShow(id).catch((e: any) => queue.log('error', `show ${id}: ${e.message}`));
+    res.json({ ok: true, id, note: 'show started — airing over ~15-20 min' });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
 
 router.post('/dj/segment', requireAdmin, async (req, res) => {
   const type = req.body?.type;

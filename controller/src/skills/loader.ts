@@ -45,7 +45,7 @@
 //   - tool.mjs execution is wrapped in a timeout + try/catch at the call site
 //     (llm/segment-tools.js) so a slow or throwing skill can't hang the tick
 
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { readdir, readFile, stat, writeFile, rename, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { STATE_DIR } from '../config.js';
@@ -69,6 +69,45 @@ const RESERVED_KINDS = new Set([
 ]);
 
 const SKILLS_DIR = resolve(STATE_DIR, 'skills');
+
+// --- Per-skill DURABLE state -------------------------------------------------
+// A custom skill's tool.mjs gets a `state` object for dedup memory (e.g.
+// this-day-in-history's `state.seen` of already-aired events). That memory MUST
+// survive controller restarts — otherwise every restart wipes it and the skill
+// re-airs the same fact (the "same thing between songs" bug). We persist it to
+// state/skills/<slug>/state.json (atomic temp+rename). Sets are serialised as
+// arrays under a `__sets` marker so dedup structures round-trip.
+function reviveState(raw: any): any {
+  if (!raw || typeof raw !== 'object') return {};
+  const sets: string[] = Array.isArray(raw.__sets) ? raw.__sets : [];
+  for (const k of sets) if (Array.isArray(raw[k])) raw[k] = new Set(raw[k]);
+  delete raw.__sets;
+  return raw;
+}
+function serialiseState(state: any): string {
+  const out: any = {}; const sets: string[] = [];
+  for (const [k, v] of Object.entries(state || {})) {
+    if (v instanceof Set) { out[k] = Array.from(v); sets.push(k); } else out[k] = v;
+  }
+  if (sets.length) out.__sets = sets;
+  return JSON.stringify(out, null, 2);
+}
+export async function loadSkillState(slug: string): Promise<any> {
+  try { return reviveState(JSON.parse(await readFile(join(SKILLS_DIR, slug, 'state.json'), 'utf8'))); }
+  catch { return {}; }
+}
+export async function saveSkillState(slug: string, state: any): Promise<void> {
+  try {
+    const dir = join(SKILLS_DIR, slug);
+    await mkdir(dir, { recursive: true });
+    const file = join(dir, 'state.json');
+    const tmp = `${file}.tmp`;
+    await writeFile(tmp, serialiseState(state));
+    await rename(tmp, file);
+  } catch (err: any) {
+    queue.log('error', `[skills] saveSkillState(${slug}): ${err.message}`);
+  }
+}
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,48}$/;
 
 // Loaded custom capabilities, in the same shape as _agent.js CAPABILITIES,

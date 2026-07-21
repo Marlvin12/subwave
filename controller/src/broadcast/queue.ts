@@ -514,6 +514,18 @@ class Queue {
     }
   }
 
+  // Play a PRE-RENDERED WAV on the ducked voice channel. Used by features that
+  // render their own audio (the multi-voice Roundtable). Serialises through the
+  // same voice lock as announce(), so it never overlaps other speech.
+  async airRendered(wavPath: string, { kind = 'dj-speak', text = '' }: { kind?: string; text?: string } = {}) {
+    if (!wavPath || !existsSync(wavPath)) return;
+    const targetFile = kind === 'link' ? config.liquidsoap.introFile : config.liquidsoap.sayFile;
+    // Pre-rendered clips can be minutes long (Roundtable) — hold the voice lock
+    // up to 10 min so nothing schedules over them.
+    await airVoice(targetFile, wavPath, text, voiceGainDb(kind), 10 * 60 * 1000);
+    this.log(kind, text || '(roundtable)');
+  }
+
   // Air a queued item's track-tied intro/link. Called from onTrackStarted the
   // moment the item's track actually starts playing, so the voice lands over
   // the RIGHT song rather than over whatever was on-air when it was queued
@@ -979,11 +991,14 @@ const VOICE_TAIL_MS = 700;     // duck ramp-back + poll/scheduling slack
 // really aired) can't wedge the voice channel for minutes.
 const VOICE_HOLD_MAX_MS = 90_000;
 
-async function airVoice(path: string, wavPath: string, text: string, gainDb = 0) {
+async function airVoice(path: string, wavPath: string, text: string, gainDb = 0, maxHoldMs = VOICE_HOLD_MAX_MS) {
   // Duration is read from the bare WAV path (header parse), so compute it BEFORE
   // wrapping — the annotate URI isn't a real file. The wrapped URI is only what
   // gets written to the handoff file for Liquidsoap to consume.
-  const holdMs = Math.min(VOICE_HOLD_MAX_MS, speechDurationMs(wavPath, text));
+  // maxHoldMs lets pre-rendered LONG clips (the multi-minute Roundtable) hold the
+  // voice lock for their real length instead of the ~20s-sized default cap, so
+  // the next scheduled segment can't start over a debate still playing.
+  const holdMs = Math.min(maxHoldMs, speechDurationMs(wavPath, text));
   const uri = voiceUriWithGain(wavPath, gainDb);
   const turn = _voiceChain
     .catch(() => undefined)

@@ -15,13 +15,17 @@ import { artistKey } from '../music/recency.js';
 import { normGenre, genreMatches, inYearRange, preferEnergy } from '../music/show-filter.js';
 import { getFullContext } from '../context.js';
 import { queue } from './queue.js';
-import * as session from './session.js';
 import { cleanupOldVoices } from '../audio/tts.js';
-import { shouldFire } from './dj-gate.js';
 import { djCallsAllowed } from './listeners.js';
 import { optionalSegmentsAllowed } from './dj-budget.js';
-import { agenticTick, skillCatalog } from '../skills/_agent.js';
+import { skillCatalog } from '../skills/_agent.js';
 import { withTrace } from '../observability/events.js';
+import { runRoundtable } from '../routes/roundtable.js';
+import { ensurePlan, planDay, topicForNow, commitTopic, isDebateNight } from './program-director.js';
+import { refreshNews, getBreaking, markBreakingAired } from './news-desk.js';
+import { startPrograms } from './programs.js';
+import { djText } from '../llm/sdk.js';
+import { hotClockTick, holdHotClock } from './hot-clock.js';
 
 const TARGET_POOL = 30;
 const MOOD_WEIGHT = 12;          // up to this many mood-tagged tracks per pool
@@ -225,6 +229,26 @@ async function refreshAutoPlaylistInner() {
     }
   }
 
+  // NEVER-STARVE: on a small library the recency exclusion can empty the pool
+  // (every track counts as "recently played"), leaving auto.m3u blank — so when
+  // the live picker pauses, Liquidsoap has no fallback. If we came up short, refill
+  // from the whole library IGNORING recency: a tiny rotation beats dead air, and a
+  // non-empty fallback is what stops the same handful of songs looping on silence.
+  const FALLBACK_FLOOR = Math.min(TARGET_POOL, 12);
+  if (pool.length < FALLBACK_FLOOR) {
+    try {
+      const all = shuffle(await subsonic.getRandomSongs({ size: TARGET_POOL * 2 }));
+      for (const t of all) {
+        if (pool.length >= TARGET_POOL) break;
+        if (!t?.id || pool.find((p: any) => p.id === t.id)) continue;
+        pool.push({ ...t, _source: 'never-starve' });
+        fromSource['never-starve'] = (fromSource['never-starve'] || 0) + 1;
+      }
+    } catch (err) {
+      queue.log('error', `Never-starve fill failed: ${err.message}`);
+    }
+  }
+
   // Stamp the station cap on every fallback entry (#447). max-track-length is a
   // pure on-air cue_out cut, not a selection filter, so over-length tracks stay
   // in the pool and simply crossfade out at the cap when the queue runs dry.
@@ -272,24 +296,9 @@ export async function runHourlyCheck() {
   });
 }
 
-async function hourlyCheck() {
-  // The top of the hour is the natural show boundary — roll the session here
-  // so a scheduled show starting/ending opens a fresh chat history even if no
-  // track happens to start right on the hour.
-  try {
-    await session.maybeRoll(await getFullContext());
-  } catch (err) {
-    queue.log('error', `Session roll failed: ${err.message}`);
-  }
-  if (!shouldFire('hourly')) return;
-  if (!djCallsAllowed()) return;  // nobody listening — stay on the auto playlist
-  if (!optionalSegmentsAllowed()) return;  // over the daily token budget — mute optional segments
-  try {
-    await runHourlyCheck();
-  } catch (err) {
-    queue.log('error', `Hourly check failed: ${err.message}`);
-  }
-}
+// (The top-of-hour time check + session roll are now driven by the hot clock's
+//  :00 anchor — see broadcast/hot-clock.ts. runHourlyCheck stays as the gate-free
+//  runner the /dj/segment command route calls.)
 
 // Generate and air a between-track DJ link for whatever is playing now.
 // Gate-free; used by the /dj/segment command route.
@@ -313,30 +322,7 @@ export async function runLink() {
 }
 
 // ---------------------------------------------------------------------------
-// SEGMENT TICK
-// Hands a snapshot of the moment and a set of real-world data tools to the
-// segment-director agent (skills/_agent.js), which decides whether to air one
-// between-track segment (weather / news / traffic / fact / artist news) or to
-// stay silent. The same agent also backs the /dj/skill manual-override route
-// (runCapability), forced to one capability.
-// ---------------------------------------------------------------------------
-
-async function skillsTick() {
-  if (!djCallsAllowed()) return;  // nobody listening — skip the segment director
-  if (!optionalSegmentsAllowed()) return;  // over the daily token budget — mute optional segments
-  try {
-    await withTrace({ kind: 'segment' }, async () => {
-      const ctx = await getFullContext();
-      await agenticTick(ctx);
-    });
-  } catch (err) {
-    queue.log('error', `Segment tick failed: ${err.message}`);
-  }
-}
-
-// ---------------------------------------------------------------------------
 // STATION ID
-// Random ident every ~45 mins
 // ---------------------------------------------------------------------------
 
 // Gate-free runner — also called directly by the /dj/segment command route.
@@ -353,16 +339,8 @@ export async function runStationId() {
   });
 }
 
-async function stationId() {
-  if (!shouldFire('stationId')) return;
-  if (!djCallsAllowed()) return;  // nobody listening — skip the ident
-  if (!optionalSegmentsAllowed()) return;  // over the daily token budget — mute optional segments
-  try {
-    await runStationId();
-  } catch (err) {
-    queue.log('error', `Station ID failed: ${err.message}`);
-  }
-}
+// (Station IDs are now placed by the hot clock's :48 stop-set slot — see
+//  hot-clock.ts. runStationId stays as the gate-free /dj/segment runner.)
 
 // ---------------------------------------------------------------------------
 // CLEAN UP — old voice WAVs
@@ -380,27 +358,117 @@ async function cleanup() {
 // START
 // ---------------------------------------------------------------------------
 
+// The Roundtable show — multi-provider debate. The evening specialty (appointment
+// listening) on debate nights ONLY, and only in the evening daypart so it sits
+// where real radio puts genre/specialty hours. It holds the hot clock while it
+// airs so no wheel drop stacks on the debate. Gated by env, the OpenRouter key,
+// and the LLM budget (it's expensive). ROUNDTABLE_CRON tunes the cadence.
+const ROUNDTABLE_HOURS = (process.env.ROUNDTABLE_HOURS || '19,20,21').split(',').map((h) => parseInt(h, 10));
+async function roundtableTick() {
+  if (process.env.ROUNDTABLE_ENABLED === '0') return;
+  if (!process.env.OPENROUTER_API_KEY) return;
+  if (!isDebateNight()) { queue.log('roundtable', 'not a debate night — music & features tonight'); return; }
+  if (!ROUNDTABLE_HOURS.includes(new Date().getHours())) return;   // evening specialty slot only
+  if (!djCallsAllowed()) { queue.log('roundtable', 'skipped — no listeners (coasting on music)'); return; }
+  if (!optionalSegmentsAllowed()) { queue.log('roundtable', 'skipped — LLM budget'); return; }
+  try {
+    holdHotClock(12 * 60 * 1000);                        // ~debate length — keep the wheel quiet
+    const NIGHT: Record<number, string> = { 2: 'Tech & Power', 3: 'Culture & Society', 4: 'Big Questions' };
+    const theme = NIGHT[new Date().getDay()] || 'Open Floor';
+    const base = (await topicForNow()) || '';            // PEEK — distinct each time
+    const topic = `THE ROUNDTABLE — "${theme}" night on NX101. Open by naming the show and tonight's theme. ${base}`.trim();
+    const res: any = await withTrace({ kind: 'roundtable' }, () => runRoundtable({ topic, rounds: 2 }));
+    if (res?.ok) await commitTopic();                   // only burn the topic on a confirmed air
+  } catch (err: any) {
+    queue.log('error', `roundtable tick failed: ${err.message}`);
+  }
+}
+
+// (Daypart chattiness, the rotating features, and the AI-disclosure idents are
+//  all now placed by the hot clock — broadcast/hot-clock.ts — which adapts the
+//  talk density to the current daypart instead of firing on fixed offsets.)
+
+// Breaking-news interrupt — the "alive" feature. Checks the live desk for a
+// surge/high-signal story and, on one, ducks the music with a flash bulletin
+// (announce → say.txt heavy-duck, so it lands over whatever's playing). Cooldown
+// + aired-ledger prevent spam/repeats. Skips when nobody's listening / over budget.
+let lastBreakingAt = 0;
+const BREAKING_COOLDOWN_MS = parseInt(process.env.BREAKING_COOLDOWN_MS || String(20 * 60 * 1000), 10);
+async function breakingTick() {
+  if (process.env.BREAKING_ENABLED === '0') return;
+  if (!djCallsAllowed()) return;
+  if (Date.now() - lastBreakingAt < BREAKING_COOLDOWN_MS) return;
+  if (!optionalSegmentsAllowed()) return;
+  const cands = getBreaking();
+  if (!cands.length) return;
+  const story = cands[0];
+  let flash = '';
+  try {
+    flash = await djText({
+      system: 'You are the NX101 news desk. Write a single calm-but-urgent BREAKING NEWS flash of 1–2 sentences for live radio. No markdown, no preamble, no "as an AI" — start with the news itself.',
+      prompt: `Breaking story (${story.source}): ${story.title}\n\nWrite the on-air flash.`,
+      maxOutputTokens: 120,
+    });
+  } catch { /* fall back to a templated flash */ }
+  if (!flash || !flash.trim()) flash = `${story.title}. More on that as it develops.`;
+  try {
+    holdHotClock(60 * 1000);                             // don't let a wheel drop land on the flash
+    await queue.announce(`This just in, from the NX101 news desk. ${flash.trim()}`, 'dj-speak');
+    markBreakingAired(story.title);
+    lastBreakingAt = Date.now();
+    queue.log('scheduler', `BREAKING aired (breadth ${story.breadth}): ${story.title.slice(0, 80)}`);
+  } catch (e: any) { queue.log('error', `breakingTick: ${e.message}`); }
+}
+
 export function startScheduler() {
   // Initial run
   refreshAutoPlaylist().catch(err => queue.log('error', `Initial playlist failed: ${err.message}`));
 
-  // Auto-playlist refresh every 10 minutes
+  // ── THE HOT CLOCK ──────────────────────────────────────────────────────
+  // The micro grid. One tick a minute consults the hour wheel (hot-clock.ts)
+  // AND the current daypart's talk density, then airs the right element —
+  // top-of-hour ID/time, news beat, time+weather, bottom-of-hour headlines,
+  // rotating features, the stop-set ident, the next-hour tease — so every hour
+  // "rhymes" the way real radio does, busy in drive time and quiet overnight.
+  // This single conductor replaces the old scattered feature/ident/hourly/
+  // station-ID/segment crons (which fired on fixed offsets, ignoring daypart).
+  cron.schedule('* * * * *', () => hotClockTick().catch(e => queue.log('error', `hotClock: ${e.message}`)));
+  // Bring the booth alive shortly after boot (don't wait for the next :00).
+  setTimeout(() => hotClockTick().catch(e => queue.log('error', `hotClock boot: ${e.message}`)), 18000);
+
+  // Breaking-news interrupt — check every 5 min (cooldown-gated). Interrupts the
+  // wheel and holds it briefly so nothing stacks on the flash.
+  cron.schedule('*/5 * * * *', () => breakingTick().catch(e => queue.log('error', `breakingTick: ${e.message}`)));
+  // One check ~35s after boot (after the news desk's first refresh).
+  setTimeout(() => breakingTick().catch(e => queue.log('error', `breakingTick: ${e.message}`)), 35000);
+
+  // Live News Desk — keep a fresh rolling story pool (every 20 min + on boot) so
+  // the hot clock's news beats, programs, and debates always have current material.
+  refreshNews().catch(e => queue.log('error', `news refresh: ${e.message}`));
+  cron.schedule('*/20 * * * *', () => refreshNews().catch(e => queue.log('error', `news refresh: ${e.message}`)));
+
+  // Recurring appointment programs (This Week in AI, Markets Roundup, …).
+  startPrograms(cron);
+
+  // Program Director: ensure today's run-of-show plan exists on boot, and replan
+  // just after midnight each day.
+  ensurePlan().catch(err => queue.log('error', `ensurePlan failed: ${err.message}`));
+  cron.schedule('5 0 * * *', () => planDay().catch(err => queue.log('error', `planDay failed: ${err.message}`)));
+
+  // Auto-playlist refresh — the music fallback, steered by the active daypart's
+  // mood + energy (resolveActiveShow). Every autoQueueRefreshMinutes.
   cron.schedule(`*/${config.show.autoQueueRefreshMinutes} * * * *`, refreshAutoPlaylist);
-
-  // Top of every hour
-  cron.schedule('0 * * * *', hourlyCheck);
-
-  // Segment tick every 5 minutes — the segment-director agent decides whether
-  // to air a segment; per-kind cooldowns and the frequency floor live in it.
-  cron.schedule('*/5 * * * *', skillsTick);
-
-  // Station ID candidate ticks at :15, :30, :45 — handler gates by frequency.
-  // Deliberately NOT :00: the hourly check owns the top of the hour, and firing
-  // both there stacked two voice segments on each other (issue #310).
-  cron.schedule('15,30,45 * * * *', stationId);
 
   // Cleanup every hour
   cron.schedule('0 * * * *', cleanup);
 
-  queue.log('scheduler', `Scheduler started · skills: ${skillCatalog().map((s: any) => s.name).join(', ')}`);
+  // The Roundtable show — the evening specialty on debate nights. Checked hourly;
+  // the handler self-gates to debate nights + the evening hours.
+  const rtCron = process.env.ROUNDTABLE_CRON || '20 * * * *';
+  if (process.env.ROUNDTABLE_ENABLED !== '0' && process.env.OPENROUTER_API_KEY) {
+    cron.schedule(rtCron, roundtableTick);
+    queue.log('scheduler', `Roundtable show scheduled · cron "${rtCron}" · debate nights, evening only`);
+  }
+
+  queue.log('scheduler', `Scheduler started · hot clock live · skills: ${skillCatalog().map((s: any) => s.name).join(', ')}`);
 }

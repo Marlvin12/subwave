@@ -1867,7 +1867,18 @@ function validateWebhooksStrict(raw: any, existing: any[] = []) {
 }
 
 // Validate + persist. Returns { saved, requiresRestart } so the UI can react.
-export async function update(patch) {
+// SERIALIZED behind a promise chain: update() is a read-modify-write on the
+// shared in-memory cache, so concurrent callers (admin POST, syncShows' two
+// writes, setup scripts, the midnight planDay) would otherwise clobber each
+// other (last-writer-wins). The chain makes them run one-at-a-time.
+let _updateChain: Promise<any> = Promise.resolve();
+export function update(patch) {
+  const run = () => updateImpl(patch);
+  const p = _updateChain.then(run, run);
+  _updateChain = p.then(() => undefined, () => undefined); // keep the chain alive past a rejection
+  return p;
+}
+async function updateImpl(patch) {
   const cur = await load();
   const next = JSON.parse(JSON.stringify(cur));
   let restart = false;

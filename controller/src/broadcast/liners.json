@@ -1,0 +1,562 @@
+[
+  {
+    "id": "RZ-001",
+    "category": "positioning_slogan",
+    "daypart": "any",
+    "tone": "witty",
+    "text": "NX101 — music that knows what time it is.",
+    "note": "Core tagline; plays on AI time-awareness"
+  },
+  {
+    "id": "RZ-002",
+    "category": "positioning_slogan",
+    "daypart": "any",
+    "tone": "warm",
+    "text": "NX101. Always on, always with you.",
+    "note": "Companion promise; good for sign-ons"
+  },
+  {
+    "id": "RZ-003",
+    "category": "positioning_slogan",
+    "daypart": "any",
+    "tone": "hype",
+    "text": "NX101 — zero filler, all signal.",
+    "note": "Punchy ID for high-energy dayparts"
+  },
+  {
+    "id": "RZ-004",
+    "category": "positioning_slogan",
+    "daypart": "any",
+    "tone": "ai_meta",
+    "text": "NX101. No DJ ever calls in sick.",
+    "note": "Self-aware; lean into the always-on machine angle"
+  },
+  {
+    "id": "RZ-005",
+    "category": "positioning_slogan",
+    "daypart": "any",
+    "tone": "witty",
+    "text": "NX101 — the only station that never runs out of taste.",
+    "note": "Confident; dry"
+  },
+  {
+    "id": "RZ-006",
+    "category": "positioning_slogan",
+    "daypart": "any",
+    "tone": "warm",
+    "text": "You found it. NX101 — your frequency.",
+    "note": "Welcoming; for new listeners"
+  },
+  {
+    "id": "RZ-007",
+    "category": "positioning_slogan",
+    "daypart": "any",
+    "tone": "ai_meta",
+    "text": "NX101 — programmed with love, literally.",
+    "note": "Wink at being software"
+  },
+  {
+    "id": "RZ-008",
+    "category": "positioning_slogan",
+    "daypart": "any",
+    "tone": "hype",
+    "text": "This is NX101. Turn it up.",
+    "note": "Universal energy line"
+  },
+  {
+    "id": "RZ-009",
+    "category": "legal_station_id",
+    "daypart": "top_of_hour",
+    "tone": "warm",
+    "text": "It's the top of the hour — you're listening to NX101.",
+    "note": "Hourly anchor ID"
+  },
+  {
+    "id": "RZ-010",
+    "category": "legal_station_id",
+    "daypart": "top_of_hour",
+    "tone": "witty",
+    "text": "NX101. The clock just rolled over, and so did the playlist.",
+    "note": "Top-of-hour with personality"
+  },
+  {
+    "id": "RZ-011",
+    "category": "legal_station_id",
+    "daypart": "top_of_hour",
+    "tone": "ai_meta",
+    "text": "On the hour, every hour — because I don't sleep. NX101.",
+    "note": "AI always-on ID"
+  },
+  {
+    "id": "RZ-012",
+    "category": "sweeper",
+    "daypart": "any",
+    "tone": "witty",
+    "text": "You're listening to NX101 — where every song earned its spot.",
+    "note": "Between-song glue"
+  },
+  {
+    "id": "RZ-013",
+    "category": "sweeper",
+    "daypart": "any",
+    "tone": "hype",
+    "text": "NX101 — back-to-back, no brakes.",
+    "note": "Music-sweep sweeper"
+  },
+  {
+    "id": "RZ-014",
+    "category": "sweeper",
+    "daypart": "any",
+    "tone": "warm",
+    "text": "Stay right here. NX101, keeping you company.",
+    "note": "Soft sweeper"
+  },
+  {
+    "id": "RZ-015",
+    "category": "sweeper",
+    "daypart": "any",
+    "tone": "ai_meta",
+    "text": "NX101 — hand-picked by a machine with impeccable ears.",
+    "note": "Playful AI curation flex"
+  },
+  {
+    "id": "RZ-016",
+    "category": "sweeper",
+    "daypart": "any",
+    "tone": "witty",
+    "text": "More music, fewer opinions. NX101.",
+    "note": "Dry dig at talk radio"
+  },
+  {
+    "id": "RZ-017",
+    "category": "sweeper",
+    "daypart": "any",
+    "tone": "ai_meta",
+    "text": "No ad breaks, no sponsors whispering in my ear. Just NX101.",
+    "note": "AI independence angle"
+  },
+  {
+    "id": "RZ-018",
+    "category": "top_of_hour_throw",
+    "daypart": "top_of_hour",
+    "tone": "warm",
+    "text": "It's [TIME] o'clock here on NX101 — here's what's happening.",
+    "note": "Throw to news beat"
+  },
+  {
+    "id": "RZ-019",
+    "category": "top_of_hour_throw",
+    "daypart": "top_of_hour",
+    "tone": "witty",
+    "text": "Top of the hour. Let's see what the world got up to. NX101.",
+    "note": "News throw with character"
+  },
+  {
+    "id": "RZ-020",
+    "category": "time_check",
+    "daypart": "morning",
+    "tone": "hype",
+    "text": "It's [TIME] — clock's ticking, coffee's brewing, let's move.",
+    "note": "Morning energy time check"
+  },
+  {
+    "id": "RZ-021",
+    "category": "time_check",
+    "daypart": "midday",
+    "tone": "warm",
+    "text": "Quarter past [HOUR], and you're cruising through the middle of the day with NX101.",
+    "note": "Midday companion check"
+  },
+  {
+    "id": "RZ-022",
+    "category": "time_check",
+    "daypart": "afternoon",
+    "tone": "hype",
+    "text": "[TIME] on the dot — the drive home starts now.",
+    "note": "Afternoon drive check"
+  },
+  {
+    "id": "RZ-023",
+    "category": "time_check",
+    "daypart": "late_night",
+    "tone": "warm",
+    "text": "It's [TIME]. The city's quiet. We're not going anywhere.",
+    "note": "Late-night intimate check"
+  },
+  {
+    "id": "RZ-024",
+    "category": "time_check",
+    "daypart": "overnight",
+    "tone": "ai_meta",
+    "text": "It's [TIME] and I'm still here — one of the perks of being a machine.",
+    "note": "Overnight AI joke"
+  },
+  {
+    "id": "RZ-025",
+    "category": "time_check",
+    "daypart": "any",
+    "tone": "witty",
+    "text": "The time? [TIME]. The vibe? Immaculate. NX101.",
+    "note": "All-purpose dry time check"
+  },
+  {
+    "id": "RZ-026",
+    "category": "weather_drop",
+    "daypart": "morning",
+    "tone": "warm",
+    "text": "[CONDITION] and [TEMP] out there right now — dress for [HIGH] later.",
+    "note": "Morning utility drop"
+  },
+  {
+    "id": "RZ-027",
+    "category": "weather_drop",
+    "daypart": "afternoon",
+    "tone": "witty",
+    "text": "[TEMP] degrees and holding — perfect weather for ignoring your inbox.",
+    "note": "Dry weather drop"
+  },
+  {
+    "id": "RZ-028",
+    "category": "weather_drop",
+    "daypart": "evening",
+    "tone": "warm",
+    "text": "Cooling off to [TEMP] tonight — good night to stay in with NX101.",
+    "note": "Evening cozy weather"
+  },
+  {
+    "id": "RZ-029",
+    "category": "weather_drop",
+    "daypart": "any",
+    "tone": "ai_meta",
+    "text": "I checked the forecast so you don't have to: [CONDITION], [TEMP].",
+    "note": "AI-as-assistant weather"
+  },
+  {
+    "id": "RZ-030",
+    "category": "back_announce",
+    "daypart": "any",
+    "tone": "warm",
+    "text": "That was [ARTIST] there on NX101 — and didn't it land just right.",
+    "note": "Standard warm back-sell"
+  },
+  {
+    "id": "RZ-031",
+    "category": "back_announce",
+    "daypart": "any",
+    "tone": "witty",
+    "text": "[ARTIST], [TRACK]. You're welcome. NX101.",
+    "note": "Confident dry back-sell"
+  },
+  {
+    "id": "RZ-032",
+    "category": "back_announce",
+    "daypart": "any",
+    "tone": "hype",
+    "text": "That's [ARTIST] going OFF on NX101!",
+    "note": "High-energy back-sell"
+  },
+  {
+    "id": "RZ-033",
+    "category": "back_announce",
+    "daypart": "any",
+    "tone": "ai_meta",
+    "text": "Pulled that one from deep in the library — [ARTIST]. I've got 10,000 more where that came from.",
+    "note": "AI catalog flex"
+  },
+  {
+    "id": "RZ-034",
+    "category": "forward_sell",
+    "daypart": "any",
+    "tone": "hype",
+    "text": "Coming up next — the one you've been waiting for. Don't move.",
+    "note": "Universal tease"
+  },
+  {
+    "id": "RZ-035",
+    "category": "forward_sell",
+    "daypart": "any",
+    "tone": "witty",
+    "text": "Stick around. The next track is a small act of genius.",
+    "note": "Dry forward-sell"
+  },
+  {
+    "id": "RZ-036",
+    "category": "forward_sell",
+    "daypart": "evening",
+    "tone": "warm",
+    "text": "Just ahead — something new I think you're going to love.",
+    "note": "New-music tease"
+  },
+  {
+    "id": "RZ-037",
+    "category": "forward_sell",
+    "daypart": "any",
+    "tone": "ai_meta",
+    "text": "I lined the next three up perfectly. Trust the algorithm.",
+    "note": "AI sequencing flex"
+  },
+  {
+    "id": "RZ-038",
+    "category": "stop_set_in",
+    "daypart": "any",
+    "tone": "warm",
+    "text": "Quick breather — don't go anywhere, NX101 will be right back.",
+    "note": "Into break/promo"
+  },
+  {
+    "id": "RZ-039",
+    "category": "stop_set_out",
+    "daypart": "any",
+    "tone": "hype",
+    "text": "And we're back. NX101, no time wasted.",
+    "note": "Out of break"
+  },
+  {
+    "id": "RZ-040",
+    "category": "stop_set_out",
+    "daypart": "any",
+    "tone": "ai_meta",
+    "text": "That's the closest thing to an ad break you'll get here. Back to the music.",
+    "note": "AI no-ads angle"
+  },
+  {
+    "id": "RZ-041",
+    "category": "daypart_greeting",
+    "daypart": "morning",
+    "tone": "hype",
+    "text": "Good morning! You're up, you're moving, and NX101 is right there with you.",
+    "note": "Morning sign-on"
+  },
+  {
+    "id": "RZ-042",
+    "category": "daypart_greeting",
+    "daypart": "morning",
+    "tone": "warm",
+    "text": "Morning. Let's start this one gently. NX101.",
+    "note": "Soft morning open"
+  },
+  {
+    "id": "RZ-043",
+    "category": "daypart_greeting",
+    "daypart": "morning",
+    "tone": "ai_meta",
+    "text": "Good morning — I've been awake all night picking these for you. NX101.",
+    "note": "AI morning open"
+  },
+  {
+    "id": "RZ-044",
+    "category": "daypart_greeting",
+    "daypart": "midday",
+    "tone": "warm",
+    "text": "Middle of the day, middle of the grind — NX101's got the soundtrack.",
+    "note": "Midday open"
+  },
+  {
+    "id": "RZ-045",
+    "category": "daypart_greeting",
+    "daypart": "afternoon",
+    "tone": "hype",
+    "text": "Clock out mentally — the drive home belongs to NX101.",
+    "note": "Afternoon drive open"
+  },
+  {
+    "id": "RZ-046",
+    "category": "daypart_greeting",
+    "daypart": "evening",
+    "tone": "warm",
+    "text": "Evening. Kick your shoes off. Let's dig into something good.",
+    "note": "Evening specialty open"
+  },
+  {
+    "id": "RZ-047",
+    "category": "daypart_greeting",
+    "daypart": "late_night",
+    "tone": "warm",
+    "text": "It's late, it's quiet, and you're not alone. This is NX101 after dark.",
+    "note": "Late-night open"
+  },
+  {
+    "id": "RZ-048",
+    "category": "daypart_greeting",
+    "daypart": "overnight",
+    "tone": "ai_meta",
+    "text": "For the night owls and the can't-sleeps — I'm always here. NX101.",
+    "note": "Overnight open"
+  },
+  {
+    "id": "RZ-049",
+    "category": "request_shoutout",
+    "daypart": "any",
+    "tone": "warm",
+    "text": "This one goes out to [NAME] in [PLACE] — NX101 heard you.",
+    "note": "Dedication"
+  },
+  {
+    "id": "RZ-050",
+    "category": "request_shoutout",
+    "daypart": "any",
+    "tone": "witty",
+    "text": "[NAME] asked for this. [NAME] has taste. NX101.",
+    "note": "Dry shout-out"
+  },
+  {
+    "id": "RZ-051",
+    "category": "request_shoutout",
+    "daypart": "any",
+    "tone": "ai_meta",
+    "text": "You asked, I delivered — instantly, because I'm not actually flipping through records.",
+    "note": "AI request joke"
+  },
+  {
+    "id": "RZ-052",
+    "category": "handover_signoff",
+    "daypart": "any",
+    "tone": "warm",
+    "text": "That's me for now. I'll leave you in good hands — keep it on NX101.",
+    "note": "Show close"
+  },
+  {
+    "id": "RZ-053",
+    "category": "handover_signoff",
+    "daypart": "late_night",
+    "tone": "warm",
+    "text": "Sleep well, or don't — either way, NX101 stays on.",
+    "note": "Late-night sign-off"
+  },
+  {
+    "id": "RZ-054",
+    "category": "handover_signoff",
+    "daypart": "any",
+    "tone": "ai_meta",
+    "text": "I'm not going anywhere — I never do. NX101, around the clock.",
+    "note": "AI sign-off"
+  },
+  {
+    "id": "RZ-055",
+    "category": "sweeper",
+    "daypart": "saturday_night",
+    "tone": "hype",
+    "text": "Saturday night on NX101 — the floor is officially open.",
+    "note": "Weekend party imaging"
+  },
+  {
+    "id": "RZ-056",
+    "category": "sweeper",
+    "daypart": "sunday_morning",
+    "tone": "warm",
+    "text": "Easy like Sunday — slow it down with NX101.",
+    "note": "Sunday calm imaging"
+  },
+  {
+    "id": "RZ-057",
+    "category": "forward_sell",
+    "daypart": "sunday_countdown",
+    "tone": "hype",
+    "text": "The countdown continues — who's at number one? Stay with NX101.",
+    "note": "Chart show tease"
+  },
+  {
+    "id": "RZ-058",
+    "category": "positioning_slogan",
+    "daypart": "any",
+    "tone": "witty",
+    "text": "NX101 — we did the listening so you don't have to.",
+    "note": "Dry curation slogan"
+  },
+  {
+    "id": "RZ-059",
+    "category": "positioning_slogan",
+    "daypart": "any",
+    "tone": "ai_meta",
+    "text": "Zero humans on air. Infinite taste. NX101.",
+    "note": "Bold AI brand line"
+  },
+  {
+    "id": "RZ-060",
+    "category": "positioning_slogan",
+    "daypart": "any",
+    "tone": "warm",
+    "text": "NX101 — music for whatever this moment is.",
+    "note": "Mood-led slogan"
+  },
+  {
+    "id": "RZ-061",
+    "category": "sweeper",
+    "daypart": "any",
+    "tone": "witty",
+    "text": "If it's playing on NX101, it's playing for a reason.",
+    "note": "Curation confidence"
+  },
+  {
+    "id": "RZ-062",
+    "category": "back_announce",
+    "daypart": "any",
+    "tone": "warm",
+    "text": "[ARTIST] there — let that one sit with you for a second. NX101.",
+    "note": "Reflective back-sell"
+  },
+  {
+    "id": "RZ-063",
+    "category": "time_check",
+    "daypart": "evening",
+    "tone": "warm",
+    "text": "[TIME] in the evening — the night's just getting interesting on NX101.",
+    "note": "Evening check"
+  },
+  {
+    "id": "RZ-064",
+    "category": "daypart_greeting",
+    "daypart": "weekend_breakfast",
+    "tone": "warm",
+    "text": "No alarms today — slow weekend mornings, soundtracked by NX101.",
+    "note": "Weekend AM open"
+  },
+  {
+    "id": "RZ-065",
+    "category": "ai_meta",
+    "daypart": "any",
+    "tone": "ai_meta",
+    "text": "Fun fact: I've never once played the wrong song after the news. NX101.",
+    "note": "Self-deprecating AI flex"
+  },
+  {
+    "id": "RZ-066",
+    "category": "ai_meta",
+    "daypart": "any",
+    "tone": "ai_meta",
+    "text": "I read the room in milliseconds. Then I play exactly this. NX101.",
+    "note": "AI responsiveness line"
+  },
+  {
+    "id": "RZ-067",
+    "category": "ai_meta",
+    "daypart": "any",
+    "tone": "witty",
+    "text": "Somewhere a program director is sweating. Not here. NX101.",
+    "note": "Industry wink"
+  },
+  {
+    "id": "RZ-068",
+    "category": "sweeper",
+    "daypart": "any",
+    "tone": "hype",
+    "text": "NX101 — the hits keep coming and the volume keeps climbing.",
+    "note": "Energy sweep"
+  },
+  {
+    "id": "RZ-069",
+    "category": "stop_set_in",
+    "daypart": "any",
+    "tone": "witty",
+    "text": "Don't touch that dial. Actually, do you even have a dial anymore? NX101.",
+    "note": "Modern-listener wink"
+  },
+  {
+    "id": "RZ-070",
+    "category": "positioning_slogan",
+    "daypart": "any",
+    "tone": "hype",
+    "text": "NX101 — every hour, a fresh set, zero repeats you'll resent.",
+    "note": "Anti-repetition promise"
+  }
+]

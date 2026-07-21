@@ -48,7 +48,18 @@
 	}
 
 	# -------------------------------------------------------------------------
-	# Everything else → Next.js web UI
+	# Radio Zero branded player — owns the root + its API proxy paths
+	# -------------------------------------------------------------------------
+	# The retro-tuner player (player/index.html) is the station's face: it serves
+	# the homepage and proxies /np /st /req to the controller; audio comes from
+	# /stream.mp3 above. The subwave Next.js UI stays reachable for /admin etc.
+	@player path / /np /st /req /q /inbox /sched
+	handle @player {
+		reverse_proxy player:8080
+	}
+
+	# -------------------------------------------------------------------------
+	# Everything else (subwave /admin, /listen, assets) → Next.js web UI
 	# -------------------------------------------------------------------------
 	handle {
 		reverse_proxy web:7700

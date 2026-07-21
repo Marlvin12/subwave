@@ -16,6 +16,7 @@ import { fetchHeadlines, hashHeadline } from '../../../skills/news.js';
 import { searchWeb, searchReady } from '../../../skills/web-search.js';
 import { fetchOnThisDay, curiositySeen, recordCuriosity } from '../../../skills/curiosity.js';
 import { getArtist, searchArtists } from '../../../music/subsonic.js';
+import { loadSkillState, saveSkillState } from '../../../skills/loader.js';
 
 // `caps` is the list of capabilities offered this tick (see skills/_agent.js).
 // Only data-backed kinds get a tool — traffic is pure generation and needs none.
@@ -198,8 +199,14 @@ export function buildSegmentTools(ctx: any, state: any, caps: any[]) {
       description: cap.toolDesc,
       inputSchema: z.object({}),
       execute: async () => {
+        // Load this skill's DURABLE dedup memory from disk, run the fetcher, then
+        // persist whatever it mutated (e.g. state.seen). Without this the dedup
+        // lived only in process memory and a restart re-aired the same fact.
+        const skillState = await loadSkillState(cap.kind);
         try {
-          return await withTimeout(Promise.resolve(cap.toolFn(ctx, state)), 8000);
+          const result = await withTimeout(Promise.resolve(cap.toolFn(ctx, skillState)), 8000);
+          await saveSkillState(cap.kind, skillState);
+          return result;
         } catch (err: any) {
           return { error: err?.message || String(err) };
         }
